@@ -93,6 +93,16 @@ bool SetPreset(gpu::QualityPreset preset) {
   return ok;
 }
 
+// Rows that mean nothing on the PS5: there is no window to size or move, no
+// monitor to pick, no mouse or keyboard, and no updater.
+bool PcOnly() {
+#if defined(__PROSPERO__)
+  return true;
+#else
+  return false;
+#endif
+}
+
 double DisplayModeNum() {
   rex::ui::IUISystem *ui = platform::UI();
   if (!ui || !ui->GetSettings().fullscreen.Get())
@@ -503,7 +513,8 @@ constexpr SettingRow kGameplaySettings[] = {
      .group = "menu.header.interface",
      .binding = CvarRow<BdSetting<&cvars::Table::glyph_set>>(),
      .options = kGlyphSet,
-     .count = OptCount(kGlyphSet)},
+     .count = OptCount(kGlyphSet),
+     .hidden = PcOnly},
     {.label = "settings.gameplay.pad_glyphs.label",
      .group = "menu.header.interface",
      .binding = CvarRow<BdSetting<&cvars::Table::glyph_pad>>(),
@@ -514,7 +525,8 @@ constexpr SettingRow kGameplaySettings[] = {
      .group = "menu.header.advanced",
      .binding = CvarRow<BdSetting<&cvars::Table::update_check>>(),
      .options = kOnOff,
-     .count = OptCount(kOnOff)},
+     .count = OptCount(kOnOff),
+     .hidden = PcOnly},
     {.label = "settings.gameplay.update_channel.label",
      .group = "menu.header.advanced",
      .binding = {.get =
@@ -527,7 +539,8 @@ constexpr SettingRow kGameplaySettings[] = {
                        return bd::cvars::Get().update_channel.Set(std::string(bd::ToString(static_cast<UpdateChannel>(static_cast<i32>(v))))).has_value();
                      }},
      .options = kUpdateChannel,
-     .count = OptCount(kUpdateChannel)},
+     .count = OptCount(kUpdateChannel),
+     .hidden = PcOnly},
     {.label = "settings.gameplay.developer_mode.label",
      .group = "menu.header.advanced",
      .binding = CvarRow<BdSetting<&cvars::Table::devmode>>(),
@@ -543,12 +556,14 @@ constexpr SettingRow kDisplaySettings[] = {
                  .setPair = CvarPair<UISetting<&UISettings::fullscreen>,
                                      UISetting<&UISettings::fullscreen_exclusive>>()},
      .options = kDisplayMode,
-     .count = OptCount(kDisplayMode)},
+     .count = OptCount(kDisplayMode),
+     .hidden = PcOnly},
     {.label = "settings.display.monitor.label",
      .group = "menu.header.window",
      .binding = CvarRow<UISetting<&UISettings::monitor>, RowWrite::Runtime>(),
      .ui = RowUi::SliderSteps,
-     .special = SettingSpecial::Monitor},
+     .special = SettingSpecial::Monitor,
+     .hidden = PcOnly},
     {.label = "settings.display.resolution.label",
      .group = "menu.header.window",
      .binding = {.get = RenderResolutionNum, .setText = SetRenderResolution},
@@ -563,7 +578,8 @@ constexpr SettingRow kDisplaySettings[] = {
      .ui = RowUi::SliderSteps,
      .options = kWindowSize,
      .count = OptCount(kWindowSize),
-     .windowedGated = true},
+     .windowedGated = true,
+     .hidden = PcOnly},
     {.label = "settings.display.aspect_ratio.label",
      .group = "menu.header.window",
      .binding = CvarRow<BdSetting<&cvars::Table::aspect_ratio>>(),
@@ -590,7 +606,8 @@ constexpr SettingRow kDisplaySettings[] = {
      .smin = 0.0,
      .smax = 30.0,
      .sstep = 1.0,
-     .sfmt = "%.0f"},
+     .sfmt = "%.0f",
+     .hidden = PcOnly},
     {.label = "settings.display.brightness.label",
      .group = "menu.header.picture",
      .binding = OptPercent<engine::Option::Brightness>(),
@@ -798,12 +815,14 @@ constexpr SettingRow kControlsSettings[] = {
      .group = "menu.header.controller",
      .binding = CvarRow<BdSetting<&cvars::Table::mouse_input>>(),
      .options = kOnOff,
-     .count = OptCount(kOnOff)},
+     .count = OptCount(kOnOff),
+     .hidden = PcOnly},
     {.label = "settings.binds.keyboard_input",
      .group = "menu.header.controller",
      .binding = CvarRow<BdSetting<&cvars::Table::keyboard_input>>(),
      .options = kOnOff,
-     .count = OptCount(kOnOff)},
+     .count = OptCount(kOnOff),
+     .hidden = PcOnly},
     {.label = "settings.controls.vibration.label",
      .group = "menu.header.controller",
      .binding = {.get =
@@ -823,7 +842,8 @@ constexpr SettingRow kControlsSettings[] = {
      .ui = RowUi::Slider,
      .smin = 0.25,
      .smax = 10.0,
-     .sstep = 0.25},
+     .sstep = 0.25,
+     .hidden = PcOnly},
     {.label = "settings.controls.mouse_cursor_opacity.label",
      .group = "menu.header.keyboard_mouse",
      .binding = CvarRow<BdSetting<&cvars::Table::mouse_cursor_opacity>>(),
@@ -831,7 +851,8 @@ constexpr SettingRow kControlsSettings[] = {
      .smin = static_cast<double>(engine::kMouseCursorOpacityMin),
      .smax = static_cast<double>(engine::kMouseCursorOpacityMax),
      .sstep = 5.0,
-     .sfmt = "%.0f"},
+     .sfmt = "%.0f",
+     .hidden = PcOnly},
 };
 
 // Order matches SettingsPage, which is also sidebar order.
