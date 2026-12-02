@@ -122,6 +122,8 @@ std::string_view AppManifest::PlatformKey() {
 #else
   return "mac-amd64";
 #endif
+#elif defined(__PROSPERO__)
+  return "ps5-amd64";
 #elif defined(__aarch64__)
   return "linux-arm64";
 #else
