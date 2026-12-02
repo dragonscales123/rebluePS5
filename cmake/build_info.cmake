@@ -27,7 +27,14 @@ function(reblue_write_build_info out_header)
         execute_process(COMMAND ${GIT_EXECUTABLE} rev-parse --abbrev-ref HEAD
             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} ERROR_QUIET
             OUTPUT_VARIABLE branch OUTPUT_STRIP_TRAILING_WHITESPACE)
+        # ps5/build.sh patches the plume submodule on purpose; that alone does not make
+        # a PS5 build a modified one.
+        set(status_submodules)
+        if(PS5)
+            set(status_submodules --ignore-submodules=dirty)
+        endif()
         execute_process(COMMAND ${GIT_EXECUTABLE} status --porcelain --untracked-files=no
+            ${status_submodules}
             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} ERROR_QUIET
             OUTPUT_VARIABLE worktree_status)
 
@@ -48,7 +55,9 @@ function(reblue_write_build_info out_header)
     elseif(arch MATCHES "aarch64|arm64")
         set(arch arm64)
     endif()
-    if(WIN32)
+    if(PS5)
+        set(REBLUE_BUILD_PLATFORM "ps5-amd64")
+    elseif(WIN32)
         set(REBLUE_BUILD_PLATFORM "win-${arch}")
     elseif(APPLE)
         set(REBLUE_BUILD_PLATFORM "mac-${arch}")
