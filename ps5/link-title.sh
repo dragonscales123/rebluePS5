@@ -140,10 +140,18 @@ app="$dist/$title_id"
 mkdir -p "$app/sce_sys" "$app/sce_module"
 "$tool" self --sign --in "$work/eboot.elf.new" --out "$app/eboot.bin" --magic 0x1D3D154F
 "$tool" self --inspect --file "$app/eboot.bin" > /dev/null
-python3 - "$param_template" "$app/sce_sys/param.json" "$title_id" "$title_name" <<'PY'
-import json, sys
-template, out, title_id, name = sys.argv[1:]
+python3 - "$param_template" "$app/sce_sys/param.json" "$title_id" "$title_name" \
+    "${app_version:-0.0.0}" <<'PY'
+import json, re, sys
+template, out, title_id, name, version = sys.argv[1:]
 param = json.load(open(template))
+# The console shows contentVersion (title information, and the update check of a
+# package): re:Blue's version as XX.YYY.ZZZ, so 1.4.0 is 01.004.000.
+parts = [int(n) for n in re.findall(r"\d+", version)[:3]] + [0, 0, 0]
+major, minor, patch = parts[:3]
+if not (major <= 99 and minor <= 999 and patch <= 999):
+    sys.exit(f"link-title.sh: version {version} does not fit the console's XX.YYY.ZZZ")
+param["contentVersion"] = f"{major:02d}.{minor:03d}.{patch:03d}"
 param["titleId"] = title_id
 param["conceptId"] = title_id[4:]
 param["contentId"] = f"UP9000-{title_id}_00-REBLUEPS5000000"
