@@ -38,6 +38,22 @@ while (($#)); do
     shift
 done
 
+# The SDK's own libraries link whole. On the desktop they are shared libraries,
+# so every object in them is there; their parts that register themselves with
+# static objects (rexxam's bodies, for one) are referenced by nothing, and a
+# static link would drop them from the archive.
+whole_archives=() rest=()
+for a in "${archives[@]}"; do
+    case ${a##*/} in
+        librex*.a) whole_archives+=("$a") ;;
+        *) rest+=("$a") ;;
+    esac
+done
+archives=("${rest[@]}")
+if ((${#whole_archives[@]})); then
+    whole_archives=(--whole-archive "${whole_archives[@]}" --no-whole-archive)
+fi
+
 archive=$vulkan/.deps/native/radv-release/lib/libvulkan_radeon.ps5.a
 tool=$vulkan/build/host/ps5-native-tool
 native=$vulkan/tooling/native
@@ -108,7 +124,7 @@ fi
     --version-script "$native/app-symbols.map" --exclude-libs=ALL \
     -e _start -o "$work/link/llvm-pie.elf" \
     "$work/link/obj/app_crt.o" "${objects[@]}" \
-    --start-group "${archives[@]}" --end-group \
+    --start-group "${whole_archives[@]}" "${archives[@]}" --end-group \
     "$work/link/stubs/libSceAgc.so" "$work/link/stubs/libSceAgcDriver.so" \
     "${radv_link_inputs[@]}" \
     --as-needed "$sdk"/target/lib/*.so
