@@ -156,18 +156,23 @@ app="$dist/$title_id"
 mkdir -p "$app/sce_sys" "$app/sce_module"
 "$tool" self --sign --in "$work/eboot.elf.new" --out "$app/eboot.bin" --magic 0x1D3D154F
 "$tool" self --inspect --file "$app/eboot.bin" > /dev/null
+# contentVersion: the PS5 release version 1.MMM.BBB as XX.YYY.ZZZ (re:Blue's
+# major and minor version, then the PS5 build number from ps5/build-number.txt;
+# docs/PS5.md). The console and the Recomp Store compare it. Read at link time,
+# so a new build number needs no reconfigure.
+build_number=$(head -n1 "${build_number_file:-/dev/null}" 2>/dev/null | tr -dc 0-9)
 python3 - "$param_template" "$app/sce_sys/param.json" "$title_id" "$title_name" \
-    "${app_version:-0.0.0}" <<'PY'
+    "${app_version:-0.0.0}" "${build_number:-0}" <<'PY'
 import json, re, sys
-template, out, title_id, name, version = sys.argv[1:]
+template, out, title_id, name, version, build = sys.argv[1:7]
 param = json.load(open(template))
-# The console shows contentVersion (title information, and the update check of a
-# package): re:Blue's version as XX.YYY.ZZZ, so 1.4.0 is 01.004.000.
-parts = [int(n) for n in re.findall(r"\d+", version)[:3]] + [0, 0, 0]
-major, minor, patch = parts[:3]
-if not (major <= 99 and minor <= 999 and patch <= 999):
-    sys.exit(f"link-title.sh: version {version} does not fit the console's XX.YYY.ZZZ")
-param["contentVersion"] = f"{major:02d}.{minor:03d}.{patch:03d}"
+parts = [int(n) for n in re.findall(r"\d+", version)[:2]] + [0, 0]
+major, minor = parts[:2]
+build = int(build or 0)
+if not (major <= 99 and minor <= 999 and build <= 999):
+    sys.exit(f"link-title.sh: {version} build {build} does not fit the console's XX.YYY.ZZZ")
+param["contentVersion"] = f"{major:02d}.{minor:03d}.{build:03d}"
+print(f"contentVersion {param['contentVersion']}")
 param["titleId"] = title_id
 param["conceptId"] = title_id[4:]
 param["contentId"] = f"UP9000-{title_id}_00-REBLUEPS5000000"

@@ -9,7 +9,7 @@
 
 # re:Blue PS5
 
-A PS5 homebrew port of [re:Blue](https://github.com/zolaware/reblue), which rebuilds Blue Dragon as a native program through static recompilation: the original Xbox 360 code is translated ahead of time into code the console runs directly, instead of emulating an Xbox 360 around it. On the PS5 it renders through Vulkan (Mesa's RADV driver, built into the title) and runs on the [ReXGlue SDK's PS5 port](https://github.com/dragonscales123/rexglue-sdk-PS5/tree/ps5-port).
+A PS5 homebrew port of [re:Blue](https://github.com/zolaware/reblue), which rebuilds Blue Dragon as a native program through static recompilation: the original Xbox 360 code is translated ahead of time into code the console runs directly, instead of emulating an Xbox 360 around it. On the PS5 it renders through Vulkan (Mesa's RADV driver, built into the title) and runs on the [ReXGlue SDK's PS5 port](https://github.com/dragonscales123/rexglue-sdk-PS5/tree/ps5-port-1.4.0).
 
 This is a port of zolaware's work, not a replacement for it. Please don't take PS5 issues to the re:Blue team.
 
@@ -27,11 +27,13 @@ This is a port of zolaware's work, not a replacement for it. Please don't take P
 
 ## Status
 
-Playable. Tested on Disc 1 over several play sessions: field exploration, dungeons, battles with a full party, cutscenes, voiced scenes, achievements, saving and loading, and Exit back to the home screen, with a stable frame rate at up to 3840x2160.
+Playable. Version **1.004.003** ([latest release](https://github.com/dragonscales123/rebluePS5/releases/latest)), based on re:Blue **v1.4.0**. Tested on Disc 1 over several play sessions: field exploration, dungeons, the world map, battles with a full party, cutscenes, voiced scenes, achievements, saving and loading, and Exit back to the home screen, with a stable frame rate at up to 3840x2160. Settings and saves from the 1.3.1 builds carry over.
 
 Not tested yet: Discs 2 and 3, DLC, and mods.
 
-Download the latest build from [Releases](https://github.com/dragonscales123/rebluePS5/releases).
+### Version numbers
+
+Releases are numbered `1.MMM.BBB`: re:Blue's version (1.4 → `1.004`) and the PS5 build number (`003`). The earlier releases v1.3.1-ps5-r1 and -r2 were builds 1 and 2. The PS5 and the Recomp Store see this number as the game's version, so updates are detected properly; it is in the log too. Releases are tagged `v1.004.003` and so on. [docs/PS5.md](docs/PS5.md#version-numbers) has the details.
 
 ## Requirements
 
@@ -63,7 +65,7 @@ There is no setup wizard on the PS5. `.reblue_install` tells the title that its 
 - **Settings made for the console:** options that only make sense on a PC (window modes, monitor, mouse and keyboard, the updater) are hidden. Resolution, aspect ratio, FOV, frame rate, VSync and every graphics option stay.
 - **Clean exit:** choosing Exit returns you to the home screen.
 - **Self-contained install:** saves, settings, achievements and logs all live in the title folder, so backing up or moving the game is copying one folder.
-- **Crash reports you can act on:** if the game ever stops, `logs/` has a report with every game thread and the faulting state, ready to attach to an issue.
+- **Crash reports you can act on:** if the game ever stops, `logs/` has a report with the faulting state, ready to attach to an issue.
 
 ### From re:Blue
 
@@ -128,36 +130,34 @@ The touch pad. The PS5 keeps the Create button for screenshots and recording, so
 
 ### The game closed with "Something went wrong". What do I send?
 
-The newest file in `logs/` and `boot.txt`. On the PS5 a crash report also lists every guest thread and the faulting guest state.
+The newest file in `logs/` and `boot.txt`. If the game closes without writing a log, the console's kernel log has its last messages, prefixed `[re:Blue]`.
 
 ## What the PS5 Port Changes
 
-Most of the work is in the [ReXGlue SDK's PS5 port](https://github.com/dragonscales123/rexglue-sdk-PS5/tree/ps5-port); the rest is the PS5 build in this branch.
+Most of the work is in the [ReXGlue SDK's PS5 port](https://github.com/dragonscales123/rexglue-sdk-PS5/tree/ps5-port-1.4.0); the rest is the PS5 build in this branch.
 
 ### ReXGlue SDK
 
-- **PS5 platform support:** guest memory in one direct-memory arena with fixed views (64 KiB granularity), FreeBSD register layouts for the exception handler, PS5 threads, cpusets and signals, and a static runtime build.
+- **One static title:** re:Blue 1.4.0 is built on ReXGlue SDK 0.13, which loads its runtime as about fifteen shared-library modules. The console can't load libraries of its own, so on the PS5 the modules are linked into the title and found in a generated table instead.
+- **PS5 platform support:** guest memory in one direct-memory arena with fixed views (64 KiB granularity), FreeBSD register layouts for the exception handler and crash reports, PS5 threads, cpusets and signals, and Shift-JIS text without iconv.
 - **Heap corruption at boot:** the console's `getcontext()` writes a larger context than the SDK's `ucontext_t` declares, which overran every thread's fiber object. Fibers on PS5 now switch with their own small routine (callee-saved registers, MXCSR, x87 control word) and don't use ucontext at all.
-- **Audio crash at boot:** guest addresses at `0xE0000000` and up sit 4 KiB higher in host memory on the PS5. The runtime applied that offset but the code generator didn't, so the game read the kernel's writes 4 KiB away (first seen as XMA audio contexts reading back as null). The codegen template now matches the runtime.
-- **Library collision:** the SDK's VulkanMemoryAllocator is renamed in the static library so it doesn't clash with the renderer's.
+- **Audio crash at boot:** guest addresses at `0xE0000000` and up sit 4 KiB higher in host memory on the PS5, so the generated code always adds that offset there. Without it the game read the kernel's writes 4 KiB away (first seen as XMA audio contexts reading back as null).
+- **Console behaviour:** Exit flushes the log and returns straight to the system (the desktop teardown crashed on the console), no lock file in `/tmp` (a title can't write there), and no mouse pointer-lock requests.
 - **PS5 patches for SDL3 and FFmpeg.**
 
 ### re:Blue
 
-- **PS5 build and packaging:** Vulkan-only build with a prebuilt SPIR-V shader cache, a link step that produces a signed `eboot.bin`, `sce_sys`, and an auto-generated install record.
+- **PS5 build and packaging:** Vulkan-only build with a prebuilt SPIR-V shader cache, a link step that produces a signed `eboot.bin`, `sce_sys` with the version number, and an auto-generated install record.
 - **Console startup:** paths under `/app0`, RADV entry points for volk, boot breadcrumbs in `boot.txt`, and exiting back to the shell.
-- **Libc gaps:** functions the payload SDK lacks (`timegm`, `pathconf`, `tempnam`, ...), and CP932 text conversion without iconv.
-- **Exit crash fixed:** choosing Exit ran the desktop teardown, which crashed on the console; the PS5 build now flushes its log and returns straight to the system.
-- **Crash diagnostics:** on PS5 a crash report also lists every guest thread and its processor, plus the faulting guest state.
+- **Libc gaps:** functions the payload SDK lacks (`timegm`, `pathconf`, `tempnam`, ...).
 - **Touch pad prompts:** the PlayStation prompt set's Back glyph is replaced with a touch pad pictogram on PS5, since the touch pad click is what reaches the game as Back.
-- **Console settings:** rows with no meaning on the PS5 (display mode, monitor, window size, cursor auto-hide, updater, mouse options, keyboard prompt switch) are hidden there.
-- **Quieter logs:** no pointer-lock requests (there is no mouse), and a missing controller database is no longer a warning.
+- **Console settings:** rows with no meaning on the PS5 (display mode, monitor, window size, cursor auto-hide, updater, mouse and keyboard options, keyboard prompt switch) are hidden there.
 - **Debug allocator:** an optional checking allocator for chasing heap bugs (`REBLUE_PS5_DEBUG_HEAP=ON`).
 - **Code regeneration:** the build regenerates the game code whenever the code generator changes, so generator fixes actually take effect.
 
 ## Building
 
-The PS5 build cross-compiles on Linux (Ubuntu 24.04; WSL works) with clang/lld 20, mihawk-99's PS5 payload SDK and PS5_Vulkan (RADV), and the ReXGlue SDK's `ps5-port` branch:
+The PS5 build cross-compiles on Linux (Ubuntu 24.04; WSL works) with clang/lld 20, mihawk-99's PS5 payload SDK and PS5_Vulkan (RADV), and the ReXGlue SDK's `ps5-port-1.4.0` branch:
 
 ```sh
 ps5/build.sh

@@ -87,6 +87,30 @@ function(reblue_write_build_info out_header)
         set(REBLUE_OFFICIAL_BUILD 0)
     endif()
 
+    # PS5 release version 1.MMM.BBB: re:Blue's major and minor version (the
+    # upstream release the port is based on) and the PS5 build number from
+    # ps5/build-number.txt, three digits each; docs/PS5.md. The same number goes
+    # into param.json's contentVersion (ps5/link-title.sh). Changing the build
+    # number reconfigures.
+    set(REBLUE_PS5_VERSION "")
+    set(REBLUE_PS5_BUILD 0)
+    set(build_number_file "${CMAKE_CURRENT_SOURCE_DIR}/ps5/build-number.txt")
+    if(PS5 AND EXISTS "${build_number_file}")
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${build_number_file}")
+        file(STRINGS "${build_number_file}" build_number LIMIT_COUNT 1 REGEX "^[0-9]+$")
+        if(build_number)
+            math(EXPR REBLUE_PS5_BUILD "${build_number}")
+            string(LENGTH "00${reblue_VERSION_MINOR}" len)
+            math(EXPR start "${len} - 3")
+            string(SUBSTRING "00${reblue_VERSION_MINOR}" ${start} 3 minor3)
+            string(LENGTH "00${REBLUE_PS5_BUILD}" len)
+            math(EXPR start "${len} - 3")
+            string(SUBSTRING "00${REBLUE_PS5_BUILD}" ${start} 3 build3)
+            set(REBLUE_PS5_VERSION "${reblue_VERSION_MAJOR}.${minor3}.${build3}")
+            message(STATUS "re:Blue PS5 version ${REBLUE_PS5_VERSION} (build ${REBLUE_PS5_BUILD})")
+        endif()
+    endif()
+
     configure_file("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/build_info.h.in" "${out_header}" @ONLY)
 
     message(STATUS "reblue v${reblue_VERSION}${REBLUE_VERSION_SUFFIX} ${REBLUE_GIT_COMMIT} on "

@@ -208,6 +208,8 @@ rex::Result<void> ReblueApp::OnInit() {
           REBLUE_GIT_DIRTY ? " (local modifications)" : "",
           kOfficialBuild ? "" : " (development build)");
   REXBD_INFO("  built:   " REBLUE_BUILD_TIMESTAMP " with " REBLUE_BUILD_COMPILER);
+  if constexpr (REBLUE_PS5_VERSION[0] != '\0')
+    REXBD_INFO("PS5 version: " REBLUE_PS5_VERSION " (build {})", REBLUE_PS5_BUILD);
   REXBD_INFO("  sdk:     {}", rex::GetBuildStamp());
 
   // The runtime reads the language when LaunchTitle loads the title.

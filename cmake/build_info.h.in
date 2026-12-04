@@ -13,3 +13,6 @@
 #define REBLUE_BUILD_TIMESTAMP "@REBLUE_BUILD_TIMESTAMP@"
 #define REBLUE_UPDATE_BASE     "@REBLUE_UPDATE_BASE@"
 #define REBLUE_UPDATE_CHANNEL  "@REBLUE_UPDATE_CHANNEL@"
+// PS5 release version 1.MMM.BBB and build number (docs/PS5.md); empty and 0 elsewhere.
+#define REBLUE_PS5_VERSION     "@REBLUE_PS5_VERSION@"
+#define REBLUE_PS5_BUILD       @REBLUE_PS5_BUILD@
