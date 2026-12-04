@@ -5,7 +5,7 @@ renders through plume's Vulkan backend on RADV, which is linked into the
 title, and runs on the ReXGlue SDK's PS5 port
 (github.com/dragonscales123/rexglue-sdk-PS5, branch `ps5-port-1.4.0`).
 
-Status (1.004.003 on re:Blue v1.4.0, ReXGlue SDK 0.13): boots, migrates 1.3.x
+Status (1.004.004 on re:Blue v1.4.0, ReXGlue SDK 0.13): boots, migrates 1.3.x
 settings, plays with graphics, music, voices and DualSense input; field,
 dungeons, the world map, battles, cutscenes, saving and loading, the new
 achievements and mod menus, and Exit back to the system tested on Disc 1.
@@ -90,9 +90,15 @@ re:Blue's patch number is left out, so the build number alone keeps every
 release higher than the last.
 
 The title link writes it into `param.json` as `contentVersion` (`01.004.003`),
-which the PS5 and the Recomp Store compare, and the log has a `PS5 version:`
-line. GitHub releases are tagged `v1.004.003`. Bump `ps5/build-number.txt` for
-every build that goes out.
+and the log has a `PS5 version:` line. GitHub releases are tagged `v1.004.003`.
+
+For every build that goes out, bump `ps5/build-number.txt` **and** set the same
+number as `contentVersion` in `ps5/sce_sys/param.json`, in the same commit. The
+console compares `contentVersion` to find updates, and the ProsperoStore
+catalog reads it from that committed file at the release tag (not from the
+zip), so a template left at `01.000.000` hides the update from consoles. The
+build stops when the two disagree. RecompStore follows the GitHub releases
+themselves.
 
 ## Install
 

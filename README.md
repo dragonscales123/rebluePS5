@@ -27,13 +27,13 @@ This is a port of zolaware's work, not a replacement for it. Please don't take P
 
 ## Status
 
-Playable. Version **1.004.003** ([latest release](https://github.com/dragonscales123/rebluePS5/releases/latest)), based on re:Blue **v1.4.0**. Tested on Disc 1 over several play sessions: field exploration, dungeons, the world map, battles with a full party, cutscenes, voiced scenes, achievements, saving and loading, and Exit back to the home screen, with a stable frame rate at up to 3840x2160. Settings and saves from the 1.3.1 builds carry over.
+Playable. Version **1.004.004** ([latest release](https://github.com/dragonscales123/rebluePS5/releases/latest)), based on re:Blue **v1.4.0**. Tested on Disc 1 over several play sessions: field exploration, dungeons, the world map, battles with a full party, cutscenes, voiced scenes, achievements, saving and loading, and Exit back to the home screen, with a stable frame rate at up to 3840x2160. Settings and saves from the 1.3.1 builds carry over.
 
 Not tested yet: Discs 2 and 3, DLC, and mods.
 
 ### Version numbers
 
-Releases are numbered `1.MMM.BBB`: re:Blue's version (1.4 → `1.004`) and the PS5 build number (`003`). The earlier releases v1.3.1-ps5-r1 and -r2 were builds 1 and 2. The PS5 and the Recomp Store see this number as the game's version, so updates are detected properly; it is in the log too. Releases are tagged `v1.004.003` and so on. [docs/PS5.md](docs/PS5.md#version-numbers) has the details.
+Releases are numbered `1.MMM.BBB`: re:Blue's version (1.4 → `1.004`) and the PS5 build number (`004`). The earlier releases v1.3.1-ps5-r1 and -r2 were builds 1 and 2. The PS5 and the Recomp Store see this number as the game's version, so updates are detected properly; it is in the log too. Releases are tagged `v1.004.004` and so on. [docs/PS5.md](docs/PS5.md#version-numbers) has the details.
 
 ## Requirements
 
